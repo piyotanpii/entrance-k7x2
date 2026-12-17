@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>入口</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f4f6f8; --surface: #ffffff; --ink: #22303c; --muted: #71808d;
+  --faint: #9aa8b3; --line: #e2e8ed; --accent: #4a7fa5; --accent-soft: #e8f0f5;
+  --header-bg: rgba(244,246,248,.88); --active: #eef4f8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141a1f; --surface: #1b232a; --ink: #e6edf2; --muted: #9db0bd;
+    --faint: #6d7f8c; --line: #2a343d; --accent: #8fb8d4; --accent-soft: #22333f;
+    --header-bg: rgba(20,26,31,.88); --active: #22303a;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP",sans-serif;
+  line-height: 1.5;
+}
+.wrap { max-width: 680px; margin: 0 auto; padding: 0 20px 56px; }
+.head { padding: 34px 2px 20px; }
+h1 { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.35; }
+.head p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+.remaining {
+  margin-top: 14px; padding: 12px 16px; background: var(--accent-soft);
+  border-radius: 14px; color: var(--accent); font-size: 14px; font-weight: 600;
+}
+.section-title { margin: 26px 2px 4px; font-size: 17px; font-weight: 700; }
+.section-note { margin: 0 2px 14px; color: var(--muted); font-size: 13px; }
+.latest-card {
+  margin-top: 12px; padding: 16px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 18px;
+}
+.latest-card h3 { margin: 0 0 12px; font-size: 15.5px; font-weight: 600; }
+.frame { aspect-ratio: 16/9; background: #000; border-radius: 12px; overflow: hidden; }
+.frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.open-btn {
+  min-height: 44px; padding: 10px 22px; border: 1px solid var(--line);
+  border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.searchbar {
+  position: sticky; top: 0; z-index: 10; margin: 0 -20px; padding: 12px 20px 14px;
+  background: var(--header-bg); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.search input {
+  width: 100%; min-height: 48px; padding: 12px 16px; border: 1px solid var(--line);
+  border-radius: 14px; background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 16px; outline: none; -webkit-appearance: none; appearance: none;
+}
+.count { margin: 10px 2px 0; color: var(--muted); font-size: 12.5px; }
+ul.channels {
+  list-style: none; margin: 6px 0 0; padding: 0; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+}
+ul.channels li + li { border-top: 1px solid var(--line); }
+ul.channels li[hidden] { display: none; }
+.channel {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px;
+  padding: 13px 16px 13px 18px; border: 0; background: transparent; color: inherit;
+  font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.channel:active, .channel:hover { background: var(--active); }
+.channel[aria-expanded="true"] { background: var(--active); }
+.channel[aria-expanded="true"] .arrow { transform: rotate(90deg); }
+.num { flex: 0 0 26px; color: var(--faint); font-size: 12px; text-align: right; }
+.name { flex: 1 1 auto; min-width: 0; font-size: 15.5px; font-weight: 500; overflow-wrap: anywhere; }
+.arrow { flex: 0 0 auto; color: var(--faint); font-size: 18px; line-height: 1; transition: transform .18s ease; }
+.player-box { padding: 6px 16px 18px; }
+.player-box[hidden] { display: none; }
+.player-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.player-head span { color: var(--muted); font-size: 13.5px; font-weight: 600; }
+.close-btn {
+  min-height: 36px; padding: 6px 16px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); font: inherit; font-size: 13.5px;
+  font-weight: 600; cursor: pointer;
+}
+.player-hint { margin: 10px 2px 0; color: var(--muted); font-size: 12.5px; }
+.locked {
+  display: none; margin-top: 20px; padding: 36px 20px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 18px; text-align: center;
+}
+.locked.show { display: block; }
+.locked .big { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.locked p { margin: 0; color: var(--muted); font-size: 14px; }
+footer { padding: 28px 2px 0; text-align: center; color: var(--faint); font-size: 12.5px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="head">
+<h1>今日見る、ひとつを選ぶ。</h1>
+<p>チャンネルを選ぶと、ページの中で動画を見られます。おすすめは出てきません。</p>
+<div class="remaining" id="remaining"></div>
+</header>
+
+<div class="locked" id="locked">
+<div class="big">今日はここまで。</div>
+<p>上限の時間になったので、プレイヤーを止めました。<br />また明日、ひとつ選んでね。</p>
+</div>
+
+<div id="content">
+<section aria-labelledby="latest-title">
+<h2 class="section-title" id="latest-title">最新動画</h2>
+<p class="section-note">開くとプレイヤーが出ます。再生は中央のボタンから。タイトル部分を押すとYouTubeが開こうとするので押さないでね。</p>
+<article class="latest-card">
+<h3>ジャック・オ・蘭たん</h3>
+<div class="latest-slot" data-channel="UCMzLWawc9x3rUsqYDEfgqzA"></div>
+</article>
+<article class="latest-card">
+<h3>すぎる</h3>
+<div class="latest-slot" data-channel="UCf8qSt6UzZ2tOtht5iyJlaA"></div>
+</article>
+</section>
+
+<h2 class="section-title">登録チャンネル</h2>
+<div class="searchbar">
+<div class="search"><input id="q" type="search" placeholder="チャンネル名で探す" aria-label="チャンネル名で探す" autocomplete="off" autocapitalize="off" spellcheck="false" /></div>
+<p class="count" id="count"></p>
+</div>
+<ul class="channels" id="list">
+<li><button type="button" class="channel" data-channel="UCiMwbmcCSMORJ-85XWhStBw" aria-expanded="false"><span class="num">1</span><span class="name">安野貴博の自由研究</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCyrZ_VtMvUnlg0TEEwvtZjQ" aria-expanded="false"><span class="num">2</span><span class="name">宮乃やみ - MiyanoYami</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCr_QXzIXVxPUcErwMPlhaiw" aria-expanded="false"><span class="num">3</span><span class="name">日本財団</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCHTiWt4evGgqnf_klyH0LcQ" aria-expanded="false"><span class="num">4</span><span class="name">未来に残したい授業</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCFy2R0BE58JGfJuM5jUd4Yg" aria-expanded="false"><span class="num">5</span><span class="name">本気AI(MAJI AI)</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCYyEV8TQJJa7G5nhSjrfxhA" aria-expanded="false"><span class="num">6</span><span class="name">生成AIビジネス・ラボ</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCnTbLXBnlQRxhyRIJlQ9ecw" aria-expanded="false"><span class="num">7</span><span class="name">生成AI実践チャンネル by AIツールギャラリー</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCtiDTuG40ZOarubtFm1fbzg" aria-expanded="false"><span class="num">8</span><span class="name">直也テック</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UC3pO3u-B56BKwMRRdR0rhdA" aria-expanded="false"><span class="num">9</span><span class="name">糸と暮らし</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCl_y8gNAHGnTHxOPSxgnk-A" aria-expanded="false"><span class="num">10</span><span class="name">認定NPO法人Learning for All</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCvZofE6fCA_mfHrQtikebrA" aria-expanded="false"><span class="num">11</span><span class="name">離島仙人</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCA5Ux8CdVhJBBkaPqY86gqw" aria-expanded="false"><span class="num">12</span><span class="name">ダイコミュ‐公認心理師,川島達史</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCoF8ObR9hHC8VsC6CAJ6aGA" aria-expanded="false"><span class="num">13</span><span class="name">トロッコは来る</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCvBB_P8FbZBUs0FrY0Nno5Q" aria-expanded="false"><span class="num">14</span><span class="name">ナポリの男たち切り抜き</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCNTxclE0N4qsUuirssL_D8w" aria-expanded="false"><span class="num">15</span><span class="name">プログラミングチュートリアル</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCPZXI_bQhZpcUzDxBg_HCJg" aria-expanded="false"><span class="num">16</span><span class="name">ミナト</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCXNdhMaVY8wp06UaMCYiv_g" aria-expanded="false"><span class="num">17</span><span class="name">人事部長ソヤマン</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCA9344UYVPAypKnhspRsCuQ" aria-expanded="false"><span class="num">18</span><span class="name">人生に差がつく時間の使い方「谷田部敦 社長」</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCGyrIPJUbCok5z-0xp2yXcA" aria-expanded="false"><span class="num">19</span><span class="name">佐藤家公式</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCtvsgRO3JZWzPmJn1m6XJYg" aria-expanded="false"><span class="num">20</span><span class="name">名古屋ゲームミュージックストリングス</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCAmfstWXkAnAVBdfAci4bzA" aria-expanded="false"><span class="num">21</span><span class="name">哲学チャンネル</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCtpu59YXK6r5Ab8vhFSfGIQ" aria-expanded="false"><span class="num">22</span><span class="name">オマージュオフィシャル</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCGlgXjYVoHLD86TQQ799WIw" aria-expanded="false"><span class="num">23</span><span class="name">キノコード / AI・プログラミング学習チャンネル</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UChXxbzzxzUHn7RRlgX0jaIQ" aria-expanded="false"><span class="num">24</span><span class="name">クウキデザイン | Kuuki Design</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCy9OWRPYw3uz5WD-1DtwmwA" aria-expanded="false"><span class="num">25</span><span class="name">コンピュータサイエンスちゃんねる</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCT924tYZaX8zZsBEMc4Njzw" aria-expanded="false"><span class="num">26</span><span class="name">サイバー大学 Cyber University Inc.</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCGKDOZjF-9J_rlQDXA4y-Ow" aria-expanded="false"><span class="num">27</span><span class="name">サポーターズ運営事務局</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UC3PUmanmJ6y-sYqP4eGpHTA" aria-expanded="false"><span class="num">28</span><span class="name">ジミヘン-Radio-</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCMzLWawc9x3rUsqYDEfgqzA" aria-expanded="false"><span class="num">29</span><span class="name">ジャック・オ・蘭たん</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UC0J7Yk_O3g1-x-xD7xxAE8Q" aria-expanded="false"><span class="num">30</span><span class="name">スタビジbyウマたん</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCcy08-orr3VbQ_MwI27sm4g" aria-expanded="false"><span class="num">31</span><span class="name">スナック野風</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCMSgwGfv_LfDKYqNRXBn7zw" aria-expanded="false"><span class="num">32</span><span class="name">ちーのゆるFIREな日々</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCZQVTC3uLCyuJUOcRlguazA" aria-expanded="false"><span class="num">33</span><span class="name">にゃんたのAIチャンネル</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCEAxXmupx-zf-gRjryYt07A" aria-expanded="false"><span class="num">34</span><span class="name">みんなで合格☆キャリアコンサルタント試験</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCN7yefyme67_Iay-l-sfZGQ" aria-expanded="false"><span class="num">35</span><span class="name">むーちゃんねる</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCl10avLXza-BDcDFiqIviVg" aria-expanded="false"><span class="num">36</span><span class="name">めぐ 在宅ワークの道しるべ</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCpLu0KjNy616-E95gPx7LZg" aria-expanded="false"><span class="num">37</span><span class="name">ゆるコンピュータ科学ラジオ</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCjzS0GiRpJqS_OqvU9sFs5Q" aria-expanded="false"><span class="num">38</span><span class="name">るのんのひび</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCUuk-836cUFiUJzoMkRWQZQ" aria-expanded="false"><span class="num">39</span><span class="name">アドバンテッジ リスク マネジメント 公式チャンネル</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCduDJ6s3mMchYMy2HvqalxQ" aria-expanded="false"><span class="num">40</span><span class="name">アバタロー</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCAFas9DI47ChDVjGz2pxUrw" aria-expanded="false"><span class="num">41</span><span class="name">アンダ ANDA</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UC7rWtV-JngmNWe01-zkI21A" aria-expanded="false"><span class="num">42</span><span class="name">WIRED.jp</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCAIDFVWA8Lj-YLK2guq8t5A" aria-expanded="false"><span class="num">43</span><span class="name">「かくじかん」</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCuqSmKMx4Mx2l5E-ckBZl4w" aria-expanded="false"><span class="num">44</span><span class="name">metsa: ムーミンバレーパーク_メッツァビレッジ</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCIBlbPP3I-C9tYLMHLUYQXQ" aria-expanded="false"><span class="num">45</span><span class="name">すーさん</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCdhJxokoEAfVaXK3xRZ9aHQ" aria-expanded="false"><span class="num">46</span><span class="name">けんすう@AI時代の生き方</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCrj4rCE_Fw9Ienl3C0u2IOA" aria-expanded="false"><span class="num">47</span><span class="name">ごまどう</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCti6dG0zSAetLGGYcgNML4Q" aria-expanded="false"><span class="num">48</span><span class="name">しまぶーのIT大学</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCNzQ02w4hIQE0Px6Hobx8yQ" aria-expanded="false"><span class="num">49</span><span class="name">たかの / 心理学YouTuber</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCFA1oqO0yvZvFpoNbYGlUuA" aria-expanded="false"><span class="num">50</span><span class="name">ただの元人事</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UC452hry4DI_pDn_CVT9ZKhQ" aria-expanded="false"><span class="num">51</span><span class="name">だれでもエンジニア / 山浦清透</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCMnKXHHgAIJH_zfd8W6dW0Q" aria-expanded="false"><span class="num">52</span><span class="name">AI副業マニアー東大生アオイー</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCXo1SsIDZ_dke2Nr1r3qk6w" aria-expanded="false"><span class="num">53</span><span class="name">AI大学</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCx3CHuiy-14g2y4hqkpnebQ" aria-expanded="false"><span class="num">54</span><span class="name">Akiyama Yuta(AI活用術)</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCdVeL-o0_t9pJCm4XlQap7g" aria-expanded="false"><span class="num">55</span><span class="name">COMFORTsoftjp</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCMF_5h2OejEhVorTB02UUSg" aria-expanded="false"><span class="num">56</span><span class="name">MAZZEL</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCVwfj9kDBYZ0E6a0wcZehDg" aria-expanded="false"><span class="num">57</span><span class="name">NAOYA IMURA / Claude Cowork × Obsidian 実践</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UC8yHePe_RgUBE-waRWy6olw" aria-expanded="false"><span class="num">58</span><span class="name">PIVOT 公式チャンネル</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCjycVNLl5SpQ3R5mSMSOtdA" aria-expanded="false"><span class="num">59</span><span class="name">reny | Desk &amp; Life</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCPcDzdFvEc5fQwT2n4SXnqg" aria-expanded="false"><span class="num">60</span><span class="name">Ryuの自己管理室</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCU2b1YWgg1WBOGfBwhKrtww" aria-expanded="false"><span class="num">61</span><span class="name">TECH PLAY Channel</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCf8qSt6UzZ2tOtht5iyJlaA" aria-expanded="false"><span class="num">62</span><span class="name">すぎる</span><span class="arrow" aria-hidden="true">›</span></button></li>
+<li><button type="button" class="channel" data-channel="UCu0lW58jcjGRfkGTWt6GE1w" aria-expanded="false"><span class="num">63</span><span class="name">ナポリの男たち</span><span class="arrow" aria-hidden="true">›</span></button></li>
+</ul>
+
+<div class="player-box" id="playerBox" hidden>
+<div class="player-head">
+<span id="playerName"></span>
+<button type="button" class="close-btn" id="playerClose">閉じる</button>
+</div>
+<div class="frame"><iframe id="playerFrame" title="動画プレイヤー" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+<p class="player-hint">プレイヤー右上のボタンで、このチャンネルの動画一覧から選べます。</p>
+</div>
+</div>
+
+<footer>見終わったら閉じて、また次を選んでね。</footer>
+</main>
+
+<script>
+(function () {
+// ===== 設定：1日の上限（分）。変えたいときはここだけ書き換える =====
+var LIMIT_MINUTES = 60;
+// ================================================================
+
+var LIMIT_SEC = LIMIT_MINUTES * 60;
+
+function todayKey() {
+  var d = new Date();
+  return 'entrance-watch-' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+}
+function loadWatched() {
+  try { return parseInt(localStorage.getItem(todayKey()) || '0', 10) || 0; }
+  catch (e) { return 0; }
+}
+function saveWatched(sec) {
+  try { localStorage.setItem(todayKey(), String(sec)); } catch (e) {}
+}
+
+var watched = loadWatched();
+var remainingEl = document.getElementById('remaining');
+var lockedEl = document.getElementById('locked');
+var contentEl = document.getElementById('content');
+var openPlayers = 0; // 開いているプレイヤーの数
+
+function isLocked() { return watched >= LIMIT_SEC; }
+
+function renderRemaining() {
+  var left = Math.max(0, LIMIT_SEC - watched);
+  var m = Math.floor(left / 60);
+  var s = left % 60;
+  remainingEl.textContent = isLocked()
+    ? '今日の分は終わり。また明日。'
+    : '今日あと ' + m + '分' + (s ? s + '秒' : '') + ' 見られます（上限 ' + LIMIT_MINUTES + '分）';
+}
+
+function applyLock() {
+  if (!isLocked()) return;
+  closeAllPlayers();
+  contentEl.style.display = 'none';
+  lockedEl.classList.add('show');
+  renderRemaining();
+}
+
+// 1秒ごとに、プレイヤーが開いていてページが見えている間だけ数える
+setInterval(function () {
+  if (openPlayers > 0 && !document.hidden && !isLocked()) {
+    watched += 1;
+    saveWatched(watched);
+    renderRemaining();
+    if (isLocked()) applyLock();
+  }
+}, 1000);
+
+// ---- 埋め込みURL ----
+var playlistOverrides = { 'UCf8qSt6UzZ2tOtht5iyJlaA': 'UUF8qSt6UzZ2tOtht5iyJlaA' };
+function embedUrl(channelId) {
+  var list = playlistOverrides[channelId] || ('UU' + channelId.slice(2));
+  return 'https://www.youtube-nocookie.com/embed?listType=playlist&list=' + list + '&rel=0&playsinline=1';
+}
+function makeFrame(channelId, title) {
+  var frame = document.createElement('div');
+  frame.className = 'frame';
+  var iframe = document.createElement('iframe');
+  iframe.src = embedUrl(channelId);
+  iframe.title = title;
+  iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+  iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+  iframe.setAttribute('allowfullscreen', '');
+  frame.appendChild(iframe);
+  return frame;
+}
+
+// ---- 最新動画（開くボタン式） ----
+var latestClosers = [];
+Array.prototype.forEach.call(document.querySelectorAll('.latest-slot'), function (slot) {
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'open-btn';
+  btn.textContent = '開く';
+  slot.appendChild(btn);
+  var frame = null;
+  function close() {
+    if (!frame) return;
+    slot.removeChild(frame);
+    frame = null;
+    openPlayers -= 1;
+    btn.textContent = '開く';
+  }
+  latestClosers.push(close);
+  btn.addEventListener('click', function () {
+    if (isLocked()) { applyLock(); return; }
+    if (frame) { close(); return; }
+    frame = makeFrame(slot.getAttribute('data-channel'), '最新動画プレイヤー');
+    slot.insertBefore(frame, btn);
+    openPlayers += 1;
+    btn.textContent = '閉じる';
+  });
+});
+
+// ---- チャンネル一覧 ----
+var input = document.getElementById('q');
+var countEl = document.getElementById('count');
+var listEl = document.getElementById('list');
+var items = Array.prototype.slice.call(listEl.querySelectorAll('li'));
+var total = items.length;
+
+function normalize(s) {
+  return s.normalize('NFKC').toLowerCase()
+    .replace(/[ァ-ヶ]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0x60); })
+    .replace(/[\s　・\-_/|「」()（）]/g, '');
+}
+var keys = items.map(function (li) { return normalize(li.querySelector('.name').textContent); });
+
+var playerBox = document.getElementById('playerBox');
+var playerFrame = document.getElementById('playerFrame');
+var playerName = document.getElementById('playerName');
+var openBtn = null;
+var listPlayerOpen = false;
+
+function closeListPlayer() {
+  if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+  openBtn = null;
+  if (listPlayerOpen) { openPlayers -= 1; listPlayerOpen = false; }
+  playerFrame.removeAttribute('src');
+  playerBox.hidden = true;
+}
+function openListPlayer(btn) {
+  closeListPlayer();
+  openBtn = btn;
+  btn.setAttribute('aria-expanded', 'true');
+  playerName.textContent = btn.querySelector('.name').textContent + ' の動画';
+  btn.parentNode.appendChild(playerBox);
+  playerBox.hidden = false;
+  playerFrame.src = embedUrl(btn.getAttribute('data-channel'));
+  listPlayerOpen = true;
+  openPlayers += 1;
+  playerBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function closeAllPlayers() {
+  latestClosers.forEach(function (fn) { fn(); });
+  closeListPlayer();
+}
+
+items.forEach(function (li) {
+  var btn = li.querySelector('.channel');
+  btn.addEventListener('click', function () {
+    if (isLocked()) { applyLock(); return; }
+    if (openBtn === btn) closeListPlayer();
+    else openListPlayer(btn);
+  });
+});
+document.getElementById('playerClose').addEventListener('click', closeListPlayer);
+
+function apply() {
+  var q = normalize(input.value);
+  var shown = 0;
+  items.forEach(function (li, i) {
+    var hit = !q || keys[i].indexOf(q) !== -1;
+    li.hidden = !hit;
+    if (hit) shown++;
+  });
+  countEl.textContent = q ? shown + ' 件（全 ' + total + ' チャンネル中）' : total + ' チャンネル';
+}
+input.addEventListener('input', apply);
+apply();
+renderRemaining();
+applyLock();
+})();
+</script>
+</body>
+</html>
