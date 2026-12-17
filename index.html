@@ -85,6 +85,20 @@ ul.channels li[hidden] { display: none; }
   background: var(--accent-soft); color: var(--accent); font: inherit; font-size: 13.5px;
   font-weight: 600; cursor: pointer;
 }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.controls button {
+  min-height: 38px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.controls button.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.video-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.video-list li + li { border-top: 1px solid var(--line); }
+.video-list button {
+  display: block; width: 100%; padding: 11px 4px; border: 0; background: transparent;
+  color: var(--ink); font: inherit; font-size: 14.5px; text-align: left; cursor: pointer;
+}
+.video-list button:active { background: var(--active); }
+.video-list .date { color: var(--faint); font-size: 12px; margin-right: 8px; }
 .player-hint { margin: 10px 2px 0; color: var(--muted); font-size: 12.5px; }
 .locked {
   display: none; margin-top: 20px; padding: 36px 20px; background: var(--surface);
@@ -200,7 +214,9 @@ footer { padding: 28px 2px 0; text-align: center; color: var(--faint); font-size
 <button type="button" class="close-btn" id="playerClose">閉じる</button>
 </div>
 <div class="frame"><iframe id="playerFrame" title="動画プレイヤー" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
-<p class="player-hint">プレイヤー右上のボタンで、このチャンネルの動画一覧から選べます。</p>
+<div id="listControls"></div>
+<div id="listVideos"></div>
+<p class="player-hint">速度と前後の動画は下のボタンからどうぞ。</p>
 </div>
 </div>
 
@@ -263,10 +279,77 @@ setInterval(function () {
 }, 1000);
 
 // ---- 埋め込みURL ----
-var playlistOverrides = { 'UCf8qSt6UzZ2tOtht5iyJlaA': 'UUF8qSt6UzZ2tOtht5iyJlaA' };
+var playlistOverrides = {};
 function embedUrl(channelId) {
   var list = playlistOverrides[channelId] || ('UU' + channelId.slice(2));
-  return 'https://www.youtube-nocookie.com/embed?listType=playlist&list=' + list + '&rel=0&playsinline=1';
+  return 'https://www.youtube-nocookie.com/embed?listType=playlist&list=' + list + '&rel=0&playsinline=1&enablejsapi=1&origin=https://piyotanpii.github.io';
+}
+
+
+var videosData = null;
+fetch('videos.json').then(function (r) { return r.ok ? r.json() : null; })
+  .then(function (d) { videosData = d; }).catch(function () {});
+
+function videoEmbedUrl(videoId, channelId) {
+  var list = playlistOverrides[channelId] || ('UU' + channelId.slice(2));
+  return 'https://www.youtube-nocookie.com/embed/' + videoId +
+    '?listType=playlist&list=' + list + '&rel=0&playsinline=1&autoplay=1' +
+    '&enablejsapi=1&origin=https://piyotanpii.github.io';
+}
+function makeVideoList(channelId, getIframe) {
+  var videos = videosData && videosData[channelId];
+  if (!videos || !videos.length) return null;
+  var ul = document.createElement('ul');
+  ul.className = 'video-list';
+  videos.forEach(function (v) {
+    var li = document.createElement('li');
+    var b = document.createElement('button');
+    b.type = 'button';
+    var date = document.createElement('span');
+    date.className = 'date';
+    date.textContent = v.published ? v.published.slice(5).replace('-', '/') : '';
+    b.appendChild(date);
+    b.appendChild(document.createTextNode(v.title));
+    b.addEventListener('click', function () {
+      var iframe = getIframe();
+      if (iframe) iframe.src = videoEmbedUrl(v.id, channelId);
+    });
+    li.appendChild(b);
+    ul.appendChild(li);
+  });
+  return ul;
+}
+function sendCommand(iframe, func, args) {
+  if (!iframe || !iframe.contentWindow) return;
+  iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), 'https://www.youtube-nocookie.com');
+}
+function makeControls(getIframe) {
+  var bar = document.createElement('div');
+  bar.className = 'controls';
+  var speeds = [1, 1.5, 2];
+  var speedBtns = [];
+  speeds.forEach(function (rate) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = rate + 'x';
+    if (rate === 1) b.className = 'active';
+    b.addEventListener('click', function () {
+      sendCommand(getIframe(), 'setPlaybackRate', [rate]);
+      speedBtns.forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active');
+    });
+    speedBtns.push(b);
+    bar.appendChild(b);
+  });
+  var prev = document.createElement('button');
+  prev.type = 'button'; prev.textContent = '前の動画';
+  prev.addEventListener('click', function () { sendCommand(getIframe(), 'previousVideo'); });
+  var next = document.createElement('button');
+  next.type = 'button'; next.textContent = '次の動画';
+  next.addEventListener('click', function () { sendCommand(getIframe(), 'nextVideo'); });
+  bar.appendChild(prev);
+  bar.appendChild(next);
+  return bar;
 }
 function makeFrame(channelId, title) {
   var frame = document.createElement('div');
@@ -292,6 +375,8 @@ Array.prototype.forEach.call(document.querySelectorAll('.latest-slot'), function
   var frame = null;
   function close() {
     if (!frame) return;
+    if (frame._controls) slot.removeChild(frame._controls);
+    if (frame._vlist) slot.removeChild(frame._vlist);
     slot.removeChild(frame);
     frame = null;
     openPlayers -= 1;
@@ -302,7 +387,12 @@ Array.prototype.forEach.call(document.querySelectorAll('.latest-slot'), function
     if (isLocked()) { applyLock(); return; }
     if (frame) { close(); return; }
     frame = makeFrame(slot.getAttribute('data-channel'), '最新動画プレイヤー');
+    var controls = makeControls(function () { return frame.querySelector('iframe'); });
+    frame._controls = controls;
     slot.insertBefore(frame, btn);
+    slot.insertBefore(controls, btn);
+    var vlist = makeVideoList(slot.getAttribute('data-channel'), function () { return frame.querySelector('iframe'); });
+    if (vlist) { frame._vlist = vlist; slot.insertBefore(vlist, btn); }
     openPlayers += 1;
     btn.textContent = '閉じる';
   });
@@ -343,6 +433,10 @@ function openListPlayer(btn) {
   btn.parentNode.appendChild(playerBox);
   playerBox.hidden = false;
   playerFrame.src = embedUrl(btn.getAttribute('data-channel'));
+  var lv = document.getElementById('listVideos');
+  lv.innerHTML = '';
+  var vlist2 = makeVideoList(btn.getAttribute('data-channel'), function () { return playerFrame; });
+  if (vlist2) lv.appendChild(vlist2);
   listPlayerOpen = true;
   openPlayers += 1;
   playerBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -361,6 +455,7 @@ items.forEach(function (li) {
   });
 });
 document.getElementById('playerClose').addEventListener('click', closeListPlayer);
+document.getElementById('listControls').appendChild(makeControls(function () { return playerFrame; }));
 
 function apply() {
   var q = normalize(input.value);
