@@ -107,6 +107,15 @@ ul.channels li[hidden] { display: none; }
 .locked.show { display: block; }
 .locked .big { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
 .locked p { margin: 0; color: var(--muted); font-size: 14px; }
+
+.dance-group { margin: 18px 2px 8px; font-size: 15px; font-weight: 700; color: var(--accent); }
+ul.dance { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+ul.dance li { display: flex; align-items: center; gap: 10px; padding: 4px 14px 4px 6px; }
+ul.dance li + li { border-top: 1px solid var(--line); }
+ul.dance input[type="checkbox"] { flex: 0 0 auto; width: 22px; height: 22px; margin: 0 2px 0 10px; accent-color: var(--accent); }
+ul.dance button { flex: 1 1 auto; min-height: 48px; padding: 10px 4px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+ul.dance li.done button { color: var(--faint); text-decoration: line-through; }
+.practice { margin-top: 14px; padding: 12px 16px; background: var(--accent-soft); border-radius: 14px; color: var(--accent); font-size: 14px; font-weight: 600; }
 footer { padding: 28px 2px 0; text-align: center; color: var(--faint); font-size: 12.5px; }
 </style>
 </head>
@@ -117,6 +126,22 @@ footer { padding: 28px 2px 0; text-align: center; color: var(--faint); font-size
 <p>チャンネルを選ぶと、ページの中で動画を見られます。おすすめは出てきません。</p>
 <div class="remaining" id="remaining"></div>
 </header>
+
+
+<section aria-labelledby="dance-title">
+<h2 class="section-title" id="dance-title">ダンス練習</h2>
+<p class="section-note">毎日最短10〜15分。基礎5分＋曲5〜10分。練習時間は60分制限とは別枠だよ。終わった動画は左のチェックを付けてね。</p>
+<div class="practice" id="practiceToday"></div>
+<div class="player-box" id="dancePlayerBox" hidden>
+<div class="player-head">
+<span id="dancePlayerName"></span>
+<button type="button" class="close-btn" id="dancePlayerClose">閉じる</button>
+</div>
+<div class="frame"><iframe id="danceFrame" title="ダンス練習プレイヤー" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+<div id="danceControls"></div>
+</div>
+<div id="danceList"></div>
+</section>
 
 <div class="locked" id="locked">
 <div class="big">今日はここまで。</div>
@@ -468,6 +493,128 @@ function apply() {
   countEl.textContent = q ? shown + ' 件（全 ' + total + ' チャンネル中）' : total + ' チャンネル';
 }
 input.addEventListener('input', apply);
+
+// ---- ダンス練習（60分制限とは別枠） ----
+var DANCE = [
+  { group: '第1期 基礎（リズム取り）', items: [
+    ['B1 アップ・ダウン リズム講座', 'AdhPFJtlOmo'],
+    ['B2 ダウン・アップ（反転）', 'l72kqx1JNqs'],
+    ['B3 ダウンアップ解説（前半ゆっくり）', '4vTMVWcVMQo'],
+    ['B4 ステップタッチ', 'iOFj_DqZ_V0'],
+    ['B5 ボックスステップ', 'SGkJb1qH1QE']
+  ]},
+  { group: '第2期 基礎（アイソレーション・ウェーブ）', items: [
+    ['B6 アイソレーション解説（首・肩・胸・腰）', 'F8DaC_c0bS8'],
+    ['B7 アイソレーション練習（反転）', 'XkcAzoW2sgE'],
+    ['B8 アイソレーション7分', '1uTozjIHqG8'],
+    ['B9 首のアイソレーション', 'RNSl-jwveM4'],
+    ['B10 縦のボディウェーブ', 'HTAcv4V2jLE']
+  ]},
+  { group: '第3期 基礎（基本ステップ）', items: [
+    ['B11 サイドステップ', 'dVHS-kFOy7w'],
+    ['B12 2ステップ', 'xv7g-cUZ9sE'],
+    ['B13 クラブステップ解説', 'G02aMwiJ5n8'],
+    ['B14 ランニングマン解説', 'B2KcS2aRudM']
+  ]},
+  { group: '曲（簡単な順）', items: [
+    ['S1 なにわ男子「初心LOVE」簡単アレンジ・反転スロー', '4BqT7_swlSo'],
+    ['S2 うたプリ「PRI☆LOVE∞UNIVERSE♪」公式レクチャー', 'AmF_0ZK6TMY'],
+    ['S3 B小町「サインはB」反転スロー', 'IQK8TXTyVGk'],
+    ['S4 Snow Man「カリスマックス」簡単振付・反転', 'wIVVx6UaWG4'],
+    ['S5 MAZZEL「Waterfall」手振り解説', 'GQDkaPSTRZ4'],
+    ['S6 MAZZEL「Touch」初心者向け簡単ver.', 'IG9EszNa0ZM'],
+    ['S7 あんスタ「BRAND NEW STARS!!」サビ解説', 'ig5nvRx9cro'],
+    ['S8 あんスタ fine「終わらないシンフォニア」サビ解説', 'PJcguzBRWMg'],
+    ['S9 HoneyWorks「ヒロインとアイドル」反転スロー解説', 'yKsBuRewgH0'],
+    ['S10 Snow Man「show time...」サビ反転・超初心者向け', 'jbxQWS6MTf8'],
+    ['S11 YOASOBI「アイドル」反転カウント解説', 'ajjwhmIsvBk'],
+    ['S12 Da-iCE「DREAMIN\' ON」反転解説', 'iu2mKnr4hRc'],
+    ['S13 Snow Man「Dangerholic」サビ', 'Kj_3DGYfR4w'],
+    ['S14 なにわ男子「初心LOVE」公式Dance ver.（本家確認）', 'qNrRnnG8glY'],
+    ['S15 MAZZEL「Get Up And Dance」振付師解説', 'TVqx52HRhc8']
+  ]}
+];
+function danceDoneKey() { return 'entrance-dance-done'; }
+function loadDanceDone() {
+  try { return JSON.parse(localStorage.getItem(danceDoneKey()) || '{}'); } catch (e) { return {}; }
+}
+function saveDanceDone(d) {
+  try { localStorage.setItem(danceDoneKey(), JSON.stringify(d)); } catch (e) {}
+}
+function practiceKey() {
+  var d = new Date();
+  return 'entrance-dance-practice-' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+}
+var practiceSec = 0;
+try { practiceSec = parseInt(localStorage.getItem(practiceKey()) || '0', 10) || 0; } catch (e) {}
+var practiceEl = document.getElementById('practiceToday');
+function renderPractice() {
+  var m = Math.floor(practiceSec / 60);
+  practiceEl.textContent = m >= 10
+    ? '今日の練習 ' + m + '分。目標10分クリア。続けても、終わってもOK。'
+    : '今日の練習 ' + m + '分 / 目標10分';
+}
+var danceBox = document.getElementById('dancePlayerBox');
+var danceFrame = document.getElementById('danceFrame');
+var danceName = document.getElementById('dancePlayerName');
+var danceOpen = false;
+function closeDance() {
+  danceFrame.removeAttribute('src');
+  danceBox.hidden = true;
+  danceOpen = false;
+}
+document.getElementById('dancePlayerClose').addEventListener('click', closeDance);
+document.getElementById('danceControls').appendChild(makeControls(function () { return danceFrame; }));
+setInterval(function () {
+  if (danceOpen && !document.hidden) {
+    practiceSec += 1;
+    try { localStorage.setItem(practiceKey(), String(practiceSec)); } catch (e) {}
+    if (practiceSec % 10 === 0) renderPractice();
+  }
+}, 1000);
+(function buildDance() {
+  var done = loadDanceDone();
+  var wrap = document.getElementById('danceList');
+  DANCE.forEach(function (g) {
+    var h = document.createElement('h3');
+    h.className = 'dance-group';
+    h.textContent = g.group;
+    wrap.appendChild(h);
+    var ul = document.createElement('ul');
+    ul.className = 'dance';
+    g.items.forEach(function (item) {
+      var li = document.createElement('li');
+      if (done[item[1]]) li.className = 'done';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !!done[item[1]];
+      cb.setAttribute('aria-label', item[0] + ' 終わった');
+      cb.addEventListener('change', function () {
+        var d = loadDanceDone();
+        if (cb.checked) d[item[1]] = 1; else delete d[item[1]];
+        saveDanceDone(d);
+        li.className = cb.checked ? 'done' : '';
+      });
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = item[0];
+      b.addEventListener('click', function () {
+        danceName.textContent = item[0];
+        danceBox.hidden = false;
+        danceFrame.src = 'https://www.youtube-nocookie.com/embed/' + item[1] +
+          '?rel=0&playsinline=1&autoplay=1&enablejsapi=1&origin=https://piyotanpii.github.io';
+        danceOpen = true;
+        danceBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+      li.appendChild(cb);
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    wrap.appendChild(ul);
+  });
+  renderPractice();
+})();
+
 apply();
 renderRemaining();
 applyLock();
